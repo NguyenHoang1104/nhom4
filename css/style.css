@@ -1130,3 +1130,19 @@ button:active {
     animation: none;
   }
 }
+.matrix-actions {
+    margin-top: 12px;
+}
+
+.matrix-actions button {
+    padding: 10px 18px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.matrix-actions button:hover {
+    background-color: #1d4ed8;
+}

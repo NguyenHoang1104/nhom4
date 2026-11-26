@@ -130,6 +130,67 @@ function updateMatrixInputs() {
   }
 }
 
+// 7. Đề xuất ma trận khóa khả nghịch modulo 26
+function suggestValidKey() {
+  const size = parseInt(
+    document.getElementById("matrixSize").value,
+    10
+  );
+
+  let matrix;
+  let det;
+  let attempts = 0;
+
+  // Sinh ngẫu nhiên đến khi tìm được ma trận khả nghịch
+  do {
+    matrix = Array.from({ length: size }, () =>
+      Array.from({ length: size }, () =>
+        Math.floor(Math.random() * 26)
+      )
+    );
+
+    det = getDeterminant(matrix, size);
+    attempts++;
+
+  } while (gcd(mod26(det), 26) !== 1 && attempts < 10000);
+
+  // Không tìm được khóa
+  if (gcd(mod26(det), 26) !== 1) {
+    showError("Không thể tìm được khóa hợp lệ. Vui lòng thử lại!");
+    return;
+  }
+
+  // Đưa ma trận vừa tìm được lên giao diện
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      document.getElementById(`k_${r}_${c}`).value =
+        matrix[r][c];
+    }
+  }
+
+  hideError();
+
+  // Hiển thị thông báo
+  const debugBox = document.getElementById("debugBox");
+
+  const detMod = mod26(det);
+  const detInv = modInverse26(detMod);
+
+  debugBox.innerHTML = `
+    <b>Đề xuất khóa thành công!</b><br>
+    <b>Kích thước:</b> ${size} × ${size}<br>
+    <b>Định thức:</b> det(K) = ${det}<br>
+    <b>Định thức modulo 26:</b> ${detMod}<br>
+    <b>Ước chung lớn nhất:</b> gcd(${detMod}, 26) = 1<br>
+    <b>Nghịch đảo định thức:</b> ${detInv}<br>
+    <b>Số lần thử:</b> ${attempts}<br>
+    <b>Kết luận:</b> Ma trận khả nghịch modulo 26.
+  `;
+
+  debugBox.style.display = "block";
+}
+
+
 // Lấy ma trận từ các ô input
 function readMatrixFromInputs(size) {
   let matrix = [];
@@ -161,6 +222,7 @@ function multiplyVectorMatrix(vector, matrix, size) {
 // 6. Điều phối xử lý chính
 function processHill(isEncrypt) {
   hideError();
+  hideExplain();
   const debugBox = document.getElementById("debugBox");
   debugBox.style.display = "none";
 
@@ -237,11 +299,12 @@ function processHill(isEncrypt) {
   const invDisplay = invMatrix.map((row) => `[${row.join(", ")}]`).join(" ");
 
   debugBox.innerHTML = `
-        📐 <b>Định thức:</b> $\\det(K) = ${det} \\equiv ${detMod} \\pmod{26}$ | Nghịch đảo định thức $(\\det(K))^{-1} = ${detInv}$<br>
-        🔑 <b>Ma trận nghịch đảo $K^{-1} \\pmod{26}$:</b> <code>${invDisplay}</code><br>
-        ${paddedCount > 0 ? `✨ <b>Ký tự đệm thêm:</b> Đã đệm ${paddedCount} ký tự vào cuối để đủ khối ${size}.` : ""}
+        <b>Định thức:</b> det(K) = <code>${det}</code> ≡ <code>${detMod}</code> (mod 26) | Nghịch đảo định thức (det K)⁻¹ = <code>${detInv}</code><br>
+        <b>Ma trận nghịch đảo K⁻¹ (mod 26):</b> <code>${invDisplay}</code><br>
+        ${paddedCount > 0 ? `<b>Ký tự đệm thêm:</b> đã đệm ${paddedCount} ký tự vào cuối để đủ khối ${size}.` : ""}
     `;
   debugBox.style.display = "block";
+  showExplain();
 
   document.getElementById("outputText").value = result;
 }
@@ -263,6 +326,7 @@ function resetForm() {
   document.getElementById("outputText").value = "";
   document.getElementById("fileInput").value = "";
   document.getElementById("debugBox").style.display = "none";
+  hideExplain();
   hideError();
   updateMatrixInputs();
 }

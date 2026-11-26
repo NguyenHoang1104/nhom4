@@ -3,169 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tuần 6: Mật mã Hill</title>
+    <title>Tuần 6: Mật mã Hill (Hill Cipher)</title>
     <link rel="stylesheet" href="../css/style.css" />
   </head>
-  <body class="page-hill">
+  <body class="page-hill" data-download-name="ket_qua_hill.txt">
     <div class="container">
-      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <a href="../index.html" class="btn-back">← Quay lại Menu chính</a>
       <span class="header-badge">Tuần 06</span>
       <h2>Mật mã Hill (Hill Cipher)</h2>
-      <p class="subtitle">
-        Mã hóa khối đa mẫu tự dựa trên đại số ma trận vuông modulo 26: C = P · K
-        mod 26
-      </p>
 
-      <!-- Khung thông báo lỗi -->
+      <!-- Hộp thông báo lỗi/cảnh báo -->
       <div id="errorBox" class="error-box"></div>
 
-      <!-- 1. Nạp từ tập tin -->
+      <!-- 1. Nhập từ file -->
       <div class="form-group">
-        <label>1. Nạp từ tập tin (.txt):</label>
-        <div class="file-upload-wrapper">
-          <input type="file" id="fileInput" accept=".txt" />
-          <div class="file-upload-text">
-            📁 Nhấp để chọn file hoặc kéo thả file .txt vào đây
-          </div>
-        </div>
+        <label for="fileInput">1. Chọn file văn bản (.txt):</label>
+        <input type="file" id="fileInput" accept=".txt" />
       </div>
 
       <!-- 2. Nhập trực tiếp -->
       <div class="form-group">
-        <label for="inputText">2. Hoặc nhập văn bản trực tiếp:</label>
+        <label for="inputText">2. Hoặc nhập văn bản vào đây:</label>
         <textarea
           id="inputText"
-          rows="3"
-          placeholder="Nhập văn bản cần mã hóa hoặc giải mã..."
+          rows="4"
+          placeholder="Nhập chuỗi cần mã hóa/giải mã..."
         ></textarea>
       </div>
 
-      <!-- 3. Cấu hình ma trận khóa -->
+      <!-- 3. Khóa -->
       <div class="form-group">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-          "
-        >
-          <label for="matrixSize" style="margin: 0"
-            >Kích thước ma trận khóa (m × m):</label
-          >
-          <select
-            id="matrixSize"
-            onchange="updateMatrixInputs()"
-            style="
-              padding: 6px 10px;
-              border-radius: 6px;
-              border: 1px solid var(--border-color);
-              font-weight: 600;
-            "
-          >
+        <div class="field-inline">
+          <label for="matrixSize">Kích thước ma trận khóa (m × m):</label>
+          <select id="matrixSize" onchange="updateMatrixInputs()">
             <option value="2" selected>Ma trận 2 × 2</option>
             <option value="3">Ma trận 3 × 3</option>
           </select>
         </div>
-
-        <div
-          style="
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 15px;
-          "
-        >
-          <div
-            style="
-              text-align: center;
-              font-size: 13px;
-              font-weight: 600;
-              color: #475569;
-              margin-bottom: 6px;
-            "
-          >
-            Nhập các phần tử của ma trận khóa K:
-          </div>
+        <div class="option-box">
+          <div class="option-box-title">Nhập các phần tử của ma trận khóa K:</div>
           <div id="matrixInputsContainer" class="matrix-input-grid"></div>
+          <div class="matrix-actions">
+    <button type="button" onclick="suggestValidKey()">
+        Đề xuất khóa khả nghịch
+    </button>
+</div>
         </div>
       </div>
 
-      <!-- Nút bấm chức năng -->
+      <!-- Nút bấm -->
       <div class="btn-group">
-        <button class="btn-encrypt" onclick="processHill(true)">
-          🔒 Mã hóa
-        </button>
-        <button class="btn-decrypt" onclick="processHill(false)">
-          🔓 Giải mã
-        </button>
-        <button class="btn-clear" onclick="resetForm()">↺ Làm mới</button>
+        <button type="button" class="btn-encrypt" onclick="processHill(true)">Mã hóa</button>
+        <button type="button" class="btn-decrypt" onclick="processHill(false)">Giải mã</button>
+        <button type="button" class="btn-clear" onclick="resetForm()">Xóa sạch</button>
       </div>
 
-      <!-- Khung thông số giải thuật -->
-      <div id="debugBox" class="debug-info"></div>
+      <!-- Chú giải: ẩn mặc định, chỉ hiện sau khi bấm Mã hóa / Giải mã -->
+      <section id="explainPanel" class="explain-panel" hidden aria-live="polite">
+        <h3 class="explain-title">Chú giải</h3>
+        <p class="explain-intro">Mã hóa khối đa mẫu tự dựa trên đại số ma trận vuông modulo 26. <b>Mã hóa:</b> <code>C = P · K mod 26</code> · <b>Giải mã:</b> <code>P = C · K⁻¹ mod 26</code>. Ma trận khóa phải khả nghịch: <code>gcd(det K, 26) = 1</code>.</p>
+        <div id="debugBox" class="debug-info"></div>
+      </section>
 
       <!-- 4. Kết quả -->
-      <div class="form-group" style="margin-top: 15px">
+      <div class="form-group">
         <div class="result-header">
-          <label for="outputText" style="margin: 0">Kết quả xử lý:</label>
+          <label for="outputText">Kết quả:</label>
           <div class="action-links">
-            <button type="button" class="action-link" onclick="copyResult()">
-              📋 Sao chép
-            </button>
-            <button
-              type="button"
-              class="action-link"
-              onclick="downloadResult()"
-            >
-              💾 Tải file .txt
-            </button>
+            <button type="button" class="action-link" onclick="copyResult(this)">Sao chép</button>
+            <button type="button" class="action-link" onclick="downloadResult()">Tải file .txt</button>
           </div>
         </div>
         <textarea
           id="outputText"
-          rows="3"
+          rows="4"
           readonly
-          placeholder="Kết quả sẽ hiển thị tại đây..."
+          placeholder="Kết quả sẽ hiển thị ở đây..."
         ></textarea>
       </div>
     </div>
 
+    <script src="../js/common.js"></script>
     <script src="../js/hill.js"></script>
-    <script>
-      function copyResult() {
-        const output = document.getElementById("outputText").value;
-        if (!output) {
-          showError("Chưa có kết quả để sao chép!");
-          return;
-        }
-        navigator.clipboard
-          .writeText(output)
-          .then(() => {
-            alert("Đã sao chép kết quả vào bộ nhớ tạm!");
-          })
-          .catch(() => {
-            showError("Không thể sao chép kết quả.");
-          });
-      }
-
-      function downloadResult() {
-        const output = document.getElementById("outputText").value;
-        if (!output) {
-          showError("Chưa có kết quả để tải về!");
-          return;
-        }
-        const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "ket_qua_hill.txt";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-    </script>
     <script src="../js/ui_effects.js"></script>
   </body>
 </html>
