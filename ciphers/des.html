@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 7: Mật mã DES (Chuẩn Slide UNETI)</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-des">
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Tuần 07</span>
+      <h2>Mật mã Khối DES (Data Encryption Standard)</h2>
+      <p class="subtitle">
+        Bám sát Slide bài giảng Khoa CNTT - UNETI (Cấu trúc Feistel 16 vòng)
+      </p>
+
+      <!-- Nạp nhanh ví dụ trong Slide -->
+      <div class="sample-bar">
+        <span style="font-weight: bold; color: #475569"
+          >💡 Nạp dữ liệu mẫu Slide:</span
+        >
+        <button type="button" class="btn-sample" onclick="loadSlideExample(1)">
+          Ví dụ Slide 2 (M=0123..., K=1334...)
+        </button>
+        <button type="button" class="btn-sample" onclick="loadSlideExample(2)">
+          Ví dụ Slide 21 (M=A1B2..., K=1001...)
+        </button>
+      </div>
+
+      <!-- Khung thông báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Định dạng đầu vào và Khóa K -->
+      <div class="form-group">
+        <div class="grid-inputs">
+          <div>
+            <label for="inputType">Định dạng bản tin & Khóa:</label>
+            <select
+              id="inputType"
+              onchange="updateInputPlaceholder()"
+              style="
+                width: 100%;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid var(--border-color);
+                font-weight: 600;
+              "
+            >
+              <option value="hex" selected>Hệ Hex (Slide bài giảng)</option>
+              <option value="text">Văn bản ASCII</option>
+            </select>
+          </div>
+          <div>
+            <label for="keyInput">Khóa bí mật K (16 ký tự Hex = 64-bit):</label>
+            <input
+              type="text"
+              id="keyInput"
+              value="133457799BBCDFF1"
+              placeholder="Ví dụ: 133457799BBCDFF1"
+              style="
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                text-transform: uppercase;
+              "
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Nạp từ tập tin -->
+      <div class="form-group">
+        <label>Nạp từ tập tin (.txt):</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="fileInput" accept=".txt" />
+          <div class="file-upload-text">
+            📁 Nhấp để chọn file hoặc kéo thả file .txt vào đây
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Nhập trực tiếp bản tin M -->
+      <div class="form-group">
+        <label for="inputText"
+          >Bản tin đầu vào M (16 ký tự Hex = 64-bit):</label
+        >
+        <textarea
+          id="inputText"
+          rows="2"
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            text-transform: uppercase;
+          "
+          placeholder="Nhập 16 ký tự Hex (Ví dụ: 0123456789ABCDEF)..."
+        >
+0123456789ABCDEF</textarea
+        >
+      </div>
+
+      <!-- Nút bấm chức năng -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processDES(true)">
+          🔒 Mã hóa DES
+        </button>
+        <button class="btn-decrypt" onclick="processDES(false)">
+          🔓 Giải mã DES
+        </button>
+        <button class="btn-clear" onclick="resetForm()">↺ Làm mới</button>
+      </div>
+
+      <!-- Khung thông số giải thuật & 16 vòng Feistel -->
+      <div id="debugBox" class="debug-info"></div>
+
+      <!-- 4. Kết quả -->
+      <div class="form-group" style="margin-top: 15px">
+        <div class="result-header">
+          <label for="outputText" style="margin: 0">Kết quả xử lý:</label>
+          <div class="action-links">
+            <button type="button" class="action-link" onclick="copyResult()">
+              📋 Sao chép
+            </button>
+            <button
+              type="button"
+              class="action-link"
+              onclick="downloadResult()"
+            >
+              💾 Tải file .txt
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="outputText"
+          rows="2"
+          readonly
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            font-weight: bold;
+            color: #b91c1c;
+          "
+          placeholder="Kết quả sẽ hiển thị tại đây..."
+        ></textarea>
+      </div>
+    </div>
+
+    <script src="../js/des.js"></script>
+    <script>
+      function copyResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để sao chép!");
+          return;
+        }
+        navigator.clipboard
+          .writeText(output)
+          .then(() => {
+            alert("Đã sao chép kết quả vào bộ nhớ tạm!");
+          })
+          .catch(() => {
+            showError("Không thể sao chép kết quả.");
+          });
+      }
+
+      function downloadResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để tải về!");
+          return;
+        }
+        const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ket_qua_des.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

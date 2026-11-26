@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hệ Mật Mã RSA - 3 Dạng Bài Tập (Có Giải Thích Quy Trình)</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-rsa-key-exchange">
+    <div class="container" style="max-width: 900px">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Hệ Mật Mã Khóa Bất Đối Xứng</span>
+      <h2>Hệ Mật Mã RSA (Giải Trình Quy Trình Tường Minh)</h2>
+      <p class="subtitle">
+        Bao gồm 3 dạng bài tập trên cùng một trang, hiển thị từng bước mã
+        hóa/giải mã từng byte
+      </p>
+
+      <!-- Hộp báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- Nạp nhanh dữ liệu mẫu -->
+      <div class="sample-bar">
+        <span style="font-weight: bold; color: #475569"
+          >💡 Nạp dữ liệu mẫu:</span
+        >
+        <button type="button" class="btn-sample" onclick="loadSample(1)">
+          Mẫu 1: Số nguyên (p=3, q=11, e=7, P=4)
+        </button>
+        <button type="button" class="btn-sample" onclick="loadSample(2)">
+          Mẫu 2: Văn bản 'XIN' (p=61, q=53, e=17)
+        </button>
+        <button type="button" class="btn-sample" onclick="loadSample(3)">
+          Mẫu 3: Đề thi (p=7, q=17, e=5, P=19)
+        </button>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- DẠNG 1: MÃ HÓA & GIẢI MÃ TỔNG QUÁT (CÓ GIẢI THÍCH CHI TIẾT TỪNG BYTE)       -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-d1">
+        <div class="role-header">
+          <div class="role-title">
+            📐 DẠNG 1: Tính Cặp Khóa (KU, KR) và Mã Hóa / Giải Mã
+          </div>
+          <span class="tag-badge tag-d1">Dạng 1</span>
+        </div>
+
+        <!-- 1. Cặp Khóa -->
+        <div
+          style="
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+          "
+        >
+          <div
+            style="
+              font-size: 13px;
+              font-weight: 700;
+              color: #1e293b;
+              margin-bottom: 10px;
+            "
+          >
+            CÁCH 1: Nhập p, q, e để tự động sinh khóa (Bắt buộc p, q là số
+            nguyên tố)
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="d1_p">Số nguyên tố p:</label>
+              <input
+                type="number"
+                id="d1_p"
+                value="61"
+                placeholder="Ví dụ: 61, 3, 7..."
+              />
+            </div>
+            <div>
+              <label for="d1_q">Số nguyên tố q:</label>
+              <input
+                type="number"
+                id="d1_q"
+                value="53"
+                placeholder="Ví dụ: 53, 11, 17..."
+              />
+            </div>
+            <div>
+              <label for="d1_e">Khóa công khai e:</label>
+              <input
+                type="number"
+                id="d1_e"
+                value="17"
+                placeholder="Ví dụ: 17, 7, 5..."
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-sample"
+            style="
+              width: 100%;
+              margin-top: 10px;
+              padding: 8px;
+              background: #eff6ff;
+              color: #1d4ed8;
+              border-color: #bfdbfe;
+            "
+            onclick="calculateKeyD1()"
+          >
+            ⚙️ Tự Động Tính n = p×q, φ(n) và d = e⁻¹ mod φ(n)
+          </button>
+
+          <div
+            style="
+              font-size: 13px;
+              font-weight: 700;
+              color: #1e293b;
+              margin: 15px 0 10px 0;
+            "
+          >
+            CÁCH 2: Hoặc điền trực tiếp cặp khóa KU = {e, n} và KR = {d, n}
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="d1_n">Modulus n:</label>
+              <input
+                type="number"
+                id="d1_n"
+                value="3233"
+                placeholder="Ví dụ: 3233, 33..."
+              />
+            </div>
+            <div>
+              <label for="d1_e_direct">e (trong KU):</label>
+              <input
+                type="number"
+                id="d1_e_direct"
+                value="17"
+                placeholder="Ví dụ: 17, 7..."
+              />
+            </div>
+            <div>
+              <label for="d1_d">d (trong KR):</label>
+              <input
+                type="number"
+                id="d1_d"
+                value="2753"
+                placeholder="Ví dụ: 2753, 3..."
+              />
+            </div>
+          </div>
+          <div id="d1_key_status" class="step-box"></div>
+        </div>
+
+        <!-- 2. Nhập bản rõ & Mã hóa / Giải mã -->
+        <div class="form-group">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 6px;
+            "
+          >
+            <label for="d1_type" style="margin: 0">Loại bản rõ:</label>
+            <select
+              id="d1_type"
+              onchange="toggleInputHint()"
+              style="
+                padding: 6px 10px;
+                border-radius: 6px;
+                border: 1px solid var(--border-color);
+                font-weight: 600;
+              "
+            >
+              <option value="text" selected>
+                Văn bản / Chuỗi ký tự (Text)
+              </option>
+              <option value="number">Số nguyên (P &lt; n)</option>
+            </select>
+          </div>
+          <textarea
+            id="d1_input"
+            rows="2"
+            placeholder="Nhập văn bản (Ví dụ: XIN)..."
+          >
+XIN</textarea
+          >
+          <small
+            id="d1_hint"
+            style="
+              color: #64748b;
+              font-size: 12px;
+              display: block;
+              margin-top: 4px;
+            "
+          >
+            * Với văn bản (Text), Modulus n phải lớn hơn 255 để mã hóa từng byte
+            an toàn.
+          </small>
+        </div>
+
+        <div class="btn-group">
+          <button
+            type="button"
+            class="btn-encrypt"
+            onclick="processEncryptD1()"
+          >
+            🔒 Mã Hóa Dạng 1
+          </button>
+          <button
+            type="button"
+            class="btn-decrypt"
+            onclick="processDecryptD1()"
+          >
+            🔓 Giải Mã Dạng 1
+          </button>
+        </div>
+
+        <!-- Khung giải thích quy trình từng bước -->
+        <div id="d1_explain_box" class="step-box"></div>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <div>
+            <label for="d1_cipher"
+              >Bản mã C (Các khối số cách nhau bởi dấu cách):</label
+            >
+            <textarea
+              id="d1_cipher"
+              rows="2"
+              readonly
+              style="
+                background: #fff1f2;
+                color: #b91c1c;
+                font-weight: bold;
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+              "
+            ></textarea>
+          </div>
+          <div>
+            <label for="d1_recover">Bản rõ P sau giải mã:</label>
+            <textarea
+              id="d1_recover"
+              rows="2"
+              readonly
+              style="
+                background: #f0fdf4;
+                color: #15803d;
+                font-weight: bold;
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+              "
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- DẠNG 2: ALICE MÃ HÓA C GỬI CHO BOB GIẢI MÃ TÌM BẢN RÕ                      -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-d2">
+        <div class="role-header">
+          <div class="role-title">
+            🔒 DẠNG 2: Alice Dùng KUB Mã Hóa C → Gửi Cho Bob Dùng KRB Giải Mã
+          </div>
+          <span class="tag-badge tag-d2">Dạng 2</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 14px">
+          <div>
+            <label for="d2_nB">Modulus nB của Bob:</label>
+            <input type="number" id="d2_nB" value="3233" />
+          </div>
+          <div>
+            <label for="d2_eB">Khóa công khai eB (KUB):</label>
+            <input type="number" id="d2_eB" value="17" />
+          </div>
+          <div>
+            <label for="d2_dB">Khóa bí mật dB (KRB):</label>
+            <input type="number" id="d2_dB" value="2753" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Alice -->
+          <div
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 8px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #166534; margin-bottom: 8px">
+              👩 PHÍA ALICE (Mã hóa C = P^eB mod nB)
+            </div>
+            <label for="d2_P">Bản rõ P của Alice:</label>
+            <input
+              type="text"
+              id="d2_P"
+              value="XIN"
+              placeholder="Nhập bản rõ (Text hoặc Số)..."
+            />
+            <button
+              type="button"
+              class="btn-encrypt"
+              style="width: 100%; margin-top: 10px"
+              onclick="aliceSendD2()"
+            >
+              🔒 Alice Mã Hóa & Gửi
+            </button>
+            <div id="d2_alice_box" class="step-box"></div>
+          </div>
+
+          <!-- Bob -->
+          <div
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 8px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 8px">
+              👤 PHÍA BOB (Giải mã P = C^dB mod nB)
+            </div>
+            <label for="d2_C">Bản mã C nhận được:</label>
+            <input type="text" id="d2_C" placeholder="Nhận bản mã C..." />
+            <button
+              type="button"
+              class="btn-decrypt"
+              style="width: 100%; margin-top: 10px"
+              onclick="bobReceiveD2()"
+            >
+              🔓 Bob Giải Mã Tìm P
+            </button>
+            <div id="d2_bob_box" class="step-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- DẠNG 3: ALICE GỬI BẢN RÕ KÈM CHỮ KÝ S CHO BOB ĐỂ XÁC THỰC                 -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-d3">
+        <div class="role-header">
+          <div class="role-title">
+            ✍️ DẠNG 3: Alice Ký Số (KRA) Gửi (P, S) → Bob Dùng KUA Xác Thực
+          </div>
+          <span class="tag-badge tag-d3">Dạng 3</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 14px">
+          <div>
+            <label for="d3_nA">Modulus nA của Alice:</label>
+            <input type="number" id="d3_nA" value="3233" />
+          </div>
+          <div>
+            <label for="d3_eA">Khóa công khai eA (KUA):</label>
+            <input type="number" id="d3_eA" value="17" />
+          </div>
+          <div>
+            <label for="d3_dA">Khóa bí mật dA (KRA):</label>
+            <input type="number" id="d3_dA" value="2753" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Alice Ký -->
+          <div
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 8px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #7e22ce; margin-bottom: 8px">
+              👩 PHÍA ALICE (Ký S = P^dA mod nA)
+            </div>
+            <label for="d3_P">Bản rõ P cần ký:</label>
+            <input
+              type="text"
+              id="d3_P"
+              value="XIN"
+              placeholder="Nhập bản rõ cần ký..."
+            />
+            <button
+              type="button"
+              class="btn-encrypt"
+              style="width: 100%; margin-top: 10px; background-color: #8b5cf6"
+              onclick="aliceSignD3()"
+            >
+              ✍️ Alice Tạo Chữ Ký S
+            </button>
+            <div id="d3_alice_box" class="step-box"></div>
+          </div>
+
+          <!-- Bob Xác thực -->
+          <div
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 8px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 8px">
+              👤 PHÍA BOB (Kiểm tra P' = S^eA mod nA)
+            </div>
+            <label for="d3_verify_P">Bản rõ P nhận được:</label>
+            <input type="text" id="d3_verify_P" value="XIN" />
+            <label for="d3_verify_S" style="margin-top: 6px"
+              >Chữ ký S nhận được:</label
+            >
+            <input
+              type="text"
+              id="d3_verify_S"
+              placeholder="Nhận chữ ký S..."
+            />
+            <button
+              type="button"
+              class="btn-decrypt"
+              style="width: 100%; margin-top: 10px"
+              onclick="bobVerifyD3()"
+            >
+              🔍 Bob Kiểm Tra Chữ Ký
+            </button>
+            <div id="d3_bob_box" class="step-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ==========================================
+      // 1. CÁC HÀM TOÁN HỌC RSA THUẦN BIGINT
+      // ==========================================
+      function gcd(a, b) {
+        while (b !== 0n) {
+          let t = b;
+          b = a % b;
+          a = t;
+        }
+        return a;
+      }
+
+      function modInverse(e, phi) {
+        let m0 = phi;
+        let y = 0n,
+          x = 1n;
+        if (phi === 1n) return 0n;
+
+        let a = e,
+          m = phi;
+        while (a > 1n) {
+          let q = a / m;
+          let t = m;
+          m = a % m;
+          a = t;
+          t = y;
+          y = x - q * y;
+          x = t;
+        }
+        if (x < 0n) x += m0;
+        return x;
+      }
+
+      function modPow(base, exp, mod) {
+        let res = 1n;
+        base = base % mod;
+        while (exp > 0n) {
+          if (exp % 2n === 1n) res = (res * base) % mod;
+          base = (base * base) % mod;
+          exp = exp / 2n;
+        }
+        return res;
+      }
+
+      function isPrime(num) {
+        if (num <= 1n) return false;
+        if (num <= 3n) return true;
+        if (num % 2n === 0n || num % 3n === 0n) return false;
+        for (let i = 5n; i * i <= num; i += 6n) {
+          if (num % i === 0n || num % (i + 2n) === 0n) return false;
+        }
+        return true;
+      }
+
+      // Chuyển chuỗi văn bản thành mảng các BigInt (theo từng Byte mã UTF-8/ASCII)
+      function textToBytes(str) {
+        return Array.from(new TextEncoder().encode(str)).map((b) => BigInt(b));
+      }
+
+      // Chuyển mảng BigInt byte ngược về chuỗi Text
+      function bytesToText(arr) {
+        let bytes = new Uint8Array(arr.map((x) => Number(x)));
+        return new TextDecoder().decode(bytes);
+      }
+
+      function showError(msg) {
+        const errorBox = document.getElementById("errorBox");
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function hideError() {
+        const errorBox = document.getElementById("errorBox");
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+      }
+
+      function toggleInputHint() {
+        const type = document.getElementById("d1_type").value;
+        const hint = document.getElementById("d1_hint");
+        if (type === "text") {
+          hint.textContent =
+            "* Với văn bản (Text), Modulus n phải lớn hơn 255 để mã hóa từng byte an toàn.";
+        } else {
+          hint.textContent =
+            "* Với số nguyên, giá trị số P phải thỏa mãn 0 <= P < n.";
+        }
+      }
+
+      // ==========================================
+      // 2. DẠNG 1: TÍNH KHÓA VÀ MÃ HÓA / GIẢI MÃ
+      // ==========================================
+      function calculateKeyD1() {
+        hideError();
+        const pStr = document.getElementById("d1_p").value.trim();
+        const qStr = document.getElementById("d1_q").value.trim();
+        const eStr = document.getElementById("d1_e").value.trim();
+        const statusBox = document.getElementById("d1_key_status");
+
+        if (!pStr || !qStr || !eStr) {
+          showError("Vui lòng nhập đầy đủ p, q và e!");
+          return;
+        }
+
+        try {
+          const p = BigInt(pStr);
+          const q = BigInt(qStr);
+          const e = BigInt(eStr);
+
+          if (!isPrime(p)) {
+            showError(`Lỗi: p = ${p} không phải là số nguyên tố!`);
+            return;
+          }
+          if (!isPrime(q)) {
+            showError(`Lỗi: q = ${q} không phải là số nguyên tố!`);
+            return;
+          }
+          if (p === q) {
+            showError("Lỗi: p và q phải là hai số nguyên tố khác nhau!");
+            return;
+          }
+
+          const n = p * q;
+          const phi = (p - 1n) * (q - 1n);
+
+          if (gcd(e, phi) !== 1n) {
+            showError(
+              `Lỗi: gcd(e, φ(n)) = gcd(${e}, ${phi}) = ${gcd(e, phi)} ≠ 1! Vui lòng chọn e khác.`,
+            );
+            return;
+          }
+
+          const d = modInverse(e, phi);
+
+          // Điền sang cách 2
+          document.getElementById("d1_n").value = n.toString();
+          document.getElementById("d1_e_direct").value = e.toString();
+          document.getElementById("d1_d").value = d.toString();
+
+          // Đồng bộ sang Dạng 2 và Dạng 3
+          document.getElementById("d2_nB").value = n.toString();
+          document.getElementById("d2_eB").value = e.toString();
+          document.getElementById("d2_dB").value = d.toString();
+
+          document.getElementById("d3_nA").value = n.toString();
+          document.getElementById("d3_eA").value = e.toString();
+          document.getElementById("d3_dA").value = d.toString();
+
+          statusBox.innerHTML = `
+                ✅ <b>Đã tính xong bộ khóa RSA:</b><br>
+                • Modulus $n = p \\times q = ${p} \\times ${q} = $ <code>${n}</code><br>
+                • Phi Euler $\\phi(n) = (p - 1)(q - 1) = $ <code>${phi}</code><br>
+                • Khóa công khai: <code>KU = {e: ${e}, n: ${n}}</code><br>
+                • Khóa bí mật: <code>KR = {d: ${d}, n: ${n}}</code> (thỏa mãn $(${e} \\times ${d}) \\equiv 1 \\pmod{${phi}}$)
+            `;
+          statusBox.style.display = "block";
+        } catch (err) {
+          showError("Dữ liệu p, q, e không hợp lệ!");
+        }
+      }
+
+      function processEncryptD1() {
+        hideError();
+        const nStr = document.getElementById("d1_n").value.trim();
+        const eStr = document.getElementById("d1_e_direct").value.trim();
+        const inputVal = document.getElementById("d1_input").value.trim();
+        const isText = document.getElementById("d1_type").value === "text";
+        const explainBox = document.getElementById("d1_explain_box");
+
+        if (!nStr || !eStr || !inputVal) {
+          showError("Vui lòng nhập đầy đủ n, e và nội dung bản rõ cần mã hóa!");
+          return;
+        }
+
+        try {
+          const n = BigInt(nStr);
+          const e = BigInt(eStr);
+
+          let blocks = [];
+          let tableRows = "";
+
+          if (isText) {
+            if (n <= 255n) {
+              showError(
+                `Lỗi: Để mã hóa văn bản theo từng byte, n (${n}) phải lớn hơn 255! Vui lòng chọn p, q lớn hơn (như p=61, q=53).`,
+              );
+              return;
+            }
+            const bytes = textToBytes(inputVal);
+            for (let i = 0; i < bytes.length; i++) {
+              let m_i = bytes[i];
+              let c_i = modPow(m_i, e, n);
+              blocks.push(c_i);
+              let charDisplay = inputVal[i] === " " ? "(space)" : inputVal[i];
+              tableRows += `<tr>
+                        <td>'${charDisplay}'</td>
+                        <td>${m_i}</td>
+                        <td>${m_i}^${e} mod ${n}</td>
+                        <td><b>${c_i}</b></td>
+                    </tr>`;
+            }
+          } else {
+            let mVal = BigInt(inputVal);
+            if (mVal >= n) {
+              showError(
+                `Lỗi: Bản rõ số nguyên P (${mVal}) phải nhỏ hơn n (${n})!`,
+              );
+              return;
+            }
+            let cVal = modPow(mVal, e, n);
+            blocks.push(cVal);
+            tableRows = `<tr>
+                    <td>Số nguyên</td>
+                    <td>${mVal}</td>
+                    <td>${mVal}^${e} mod ${n}</td>
+                    <td><b>${cVal}</b></td>
+                </tr>`;
+          }
+
+          const cipherStr = blocks.join(" ");
+          document.getElementById("d1_cipher").value = cipherStr;
+
+          explainBox.innerHTML = `
+                📌 <b>QUY TRÌNH MÃ HÓA CHI TIẾT (TỪNG KÝ TỰ / SỐ NGUYÊN):</b><br>
+                ${isText ? `• Văn bản gốc <code>"\${inputVal}"</code> được chuyển đổi sang mã ASCII/Byte.<br>` : ""}
+                • Công thức mã hóa áp dụng: <code>c_i = (m_i^e) mod n = (m_i^${e}) mod ${n}</code>
+                <table class="process-table">
+                    <tr><th>Ký tự</th><th>Mã Byte (m_i)</th><th>Phép tính (m_i^e mod n)</th><th>Bản mã (c_i)</th></tr>
+                    ${tableRows}
+                </table>
+                👉 <b>Chuỗi bản mã C thu được:</b> <code>${cipherStr}</code>
+            `;
+          explainBox.style.display = "block";
+        } catch (err) {
+          showError("Lỗi dữ liệu khi thực hiện mã hóa!");
+        }
+      }
+
+      function processDecryptD1() {
+        hideError();
+        const nStr = document.getElementById("d1_n").value.trim();
+        const dStr = document.getElementById("d1_d").value.trim();
+        const cipherStr = document.getElementById("d1_cipher").value.trim();
+        const isText = document.getElementById("d1_type").value === "text";
+        const explainBox = document.getElementById("d1_explain_box");
+
+        if (!nStr || !dStr || !cipherStr) {
+          showError("Vui lòng có đủ n, d và Bản mã C để giải mã!");
+          return;
+        }
+
+        try {
+          const n = BigInt(nStr);
+          const d = BigInt(dStr);
+          const blocks = cipherStr.split(/\s+/).map((x) => BigInt(x));
+
+          let decryptedNums = [];
+          let tableRows = "";
+
+          for (let c_i of blocks) {
+            let m_i = modPow(c_i, d, n);
+            decryptedNums.push(m_i);
+            let charDisplay = isText
+              ? `'${String.fromCharCode(Number(m_i))}'`
+              : m_i.toString();
+            tableRows += `<tr>
+                    <td>${c_i}</td>
+                    <td>${c_i}^${d} mod ${n}</td>
+                    <td>${m_i}</td>
+                    <td><b>${charDisplay}</b></td>
+                </tr>`;
+          }
+
+          let recoveredText = isText
+            ? bytesToText(decryptedNums)
+            : decryptedNums.join(" ");
+          document.getElementById("d1_recover").value = recoveredText;
+
+          explainBox.innerHTML = `
+                📌 <b>QUY TRÌNH GIẢI MÃ CHI TIẾT (TỪNG KHỐI SỐ):</b><br>
+                • Công thức giải mã áp dụng: <code>m_i = (c_i^d) mod n = (c_i^${d}) mod ${n}</code>
+                <table class="process-table">
+                    <tr><th>Khối mã (c_i)</th><th>Phép tính (c_i^d mod n)</th><th>Byte khôi phục (m_i)</th><th>Ký tự</th></tr>
+                    ${tableRows}
+                </table>
+                👉 <b>Bản rõ khôi phục thành công:</b> <code style="color: #15803d; font-size: 15px;">${recoveredText}</code>
+            `;
+          explainBox.style.display = "block";
+        } catch (err) {
+          showError(
+            "Lỗi dữ liệu khi giải mã! Khóa d hoặc bản mã C không chính xác.",
+          );
+        }
+      }
+
+      // ==========================================
+      // 3. DẠNG 2: ALICE MÃ HÓA C CHO BOB GIẢI MÃ
+      // ==========================================
+      function aliceSendD2() {
+        hideError();
+        const nB = BigInt(document.getElementById("d2_nB").value.trim());
+        const eB = BigInt(document.getElementById("d2_eB").value.trim());
+        const inputVal = document.getElementById("d2_P").value.trim();
+        const box = document.getElementById("d2_alice_box");
+
+        if (!inputVal) {
+          showError("Vui lòng nhập bản rõ của Alice!");
+          return;
+        }
+
+        let isNumber = /^\d+\$/.test(inputVal) && BigInt(inputVal) < nB;
+        let blocks = [];
+
+        if (isNumber) {
+          blocks.push(modPow(BigInt(inputVal), eB, nB));
+        } else {
+          if (nB <= 255n) {
+            showError("nB phải lớn hơn 255 để mã hóa văn bản!");
+            return;
+          }
+          const bytes = textToBytes(inputVal);
+          for (let b of bytes) blocks.push(modPow(b, eB, nB));
+        }
+
+        const cipherStr = blocks.join(" ");
+        document.getElementById("d2_C").value = cipherStr;
+
+        box.innerHTML = `
+            🔒 <b>Alice đã mã hóa bản rõ thành công:</b><br>
+            • Công thức: <code>C = P^(eB) mod nB</code><br>
+            • Bản mã C gửi cho Bob: <code>${cipherStr}</code>
+        `;
+        box.style.display = "block";
+      }
+
+      function bobReceiveD2() {
+        hideError();
+        const nB = BigInt(document.getElementById("d2_nB").value.trim());
+        const dB = BigInt(document.getElementById("d2_dB").value.trim());
+        const cipherStr = document.getElementById("d2_C").value.trim();
+        const box = document.getElementById("d2_bob_box");
+
+        if (!cipherStr) {
+          showError("Bob chưa có bản mã C!");
+          return;
+        }
+
+        const blocks = cipherStr.split(/\s+/).map((x) => BigInt(x));
+        let decBytes = blocks.map((c) => modPow(c, dB, nB));
+
+        // Kiểm tra xem là văn bản hay số nguyên
+        let isText = decBytes.every((b) => b >= 0n && b <= 255n);
+        let result = isText ? bytesToText(decBytes) : decBytes.join(" ");
+
+        box.innerHTML = `
+            🔓 <b>Bob đã giải mã thành công:</b><br>
+            • Công thức: <code>P = C^(dB) mod nB</code><br>
+            • Bản rõ khôi phục được: <code style="color:#15803d; font-size:15px;">${result}</code>
+        `;
+        box.style.display = "block";
+      }
+
+      // ==========================================
+      // 4. DẠNG 3: CHỮ KÝ SỐ (ALICE KÝ, BOB XÁC THỰC)
+      // ==========================================
+      function aliceSignD3() {
+        hideError();
+        const nA = BigInt(document.getElementById("d3_nA").value.trim());
+        const dA = BigInt(document.getElementById("d3_dA").value.trim());
+        const inputVal = document.getElementById("d3_P").value.trim();
+        const box = document.getElementById("d3_alice_box");
+
+        if (!inputVal) {
+          showError("Vui lòng nhập bản rõ cần ký!");
+          return;
+        }
+
+        let isNumber = /^\d+\$/.test(inputVal) && BigInt(inputVal) < nA;
+        let blocks = [];
+
+        if (isNumber) {
+          blocks.push(modPow(BigInt(inputVal), dA, nA));
+        } else {
+          if (nA <= 255n) {
+            showError("nA phải lớn hơn 255 để ký văn bản!");
+            return;
+          }
+          const bytes = textToBytes(inputVal);
+          for (let b of bytes) blocks.push(modPow(b, dA, nA));
+        }
+
+        const signStr = blocks.join(" ");
+        document.getElementById("d3_verify_P").value = inputVal;
+        document.getElementById("d3_verify_S").value = signStr;
+
+        box.innerHTML = `
+            ✍️ <b>Alice đã tạo chữ ký số thành công:</b><br>
+            • Công thức: <code>S = P^(dA) mod nA</code><br>
+            • Chữ ký S gửi cho Bob: <code>${signStr}</code>
+        `;
+        box.style.display = "block";
+      }
+
+      function bobVerifyD3() {
+        hideError();
+        const nA = BigInt(document.getElementById("d3_nA").value.trim());
+        const eA = BigInt(document.getElementById("d3_eA").value.trim());
+        const pRecv = document.getElementById("d3_verify_P").value.trim();
+        const signStr = document.getElementById("d3_verify_S").value.trim();
+        const box = document.getElementById("d3_bob_box");
+
+        if (!pRecv || !signStr) {
+          showError("Bob cần có đủ Bản rõ P và Chữ ký S!");
+          return;
+        }
+
+        const sBlocks = signStr.split(/\s+/).map((x) => BigInt(x));
+        let pPrimeBytes = sBlocks.map((s) => modPow(s, eA, nA));
+
+        let isNumber = /^\d+\$/.test(pRecv) && BigInt(pRecv) < nA;
+        let pPrimeStr = isNumber
+          ? pPrimeBytes.join(" ")
+          : bytesToText(pPrimeBytes);
+
+        let isValid = pPrimeStr === pRecv;
+
+        box.innerHTML = `
+            🔍 <b>Bob kiểm tra tính toán:</b><br>
+            • Tính $P' = S^{eA} \\pmod{nA} =$ <code>${pPrimeStr}</code><br>
+            • So sánh với bản rõ $P$ nhận được: <code>"${pRecv}"</code><br>
+            <hr style="margin: 6px 0; border: none; border-top: 1px dashed #cbd5e1;">
+            ${
+              isValid
+                ? `
+                <span style="color:#15803d; font-weight:bold; font-size:14px;">✅ KẾT LUẬN: CHỮ KÝ HỢP LỆ!</span><br>
+                <small>Chứng minh: Đúng do chính Alice gửi và dữ liệu không bị thay đổi.</small>
+            `
+                : `
+                <span style="color:#b91c1c; font-weight:bold; font-size:14px;">❌ KẾT LUẬN: CHỮ KÝ KHÔNG HỢP LỆ!</span><br>
+                <small>Cảnh báo: Dữ liệu đã bị giả mạo hoặc thay đổi trên đường truyền!</small>
+            `
+            }
+        `;
+        box.style.display = "block";
+      }
+
+      // ==========================================
+      // 5. NẠP DỮ LIỆU MẪU
+      // ==========================================
+      function loadSample(sampleId) {
+        hideError();
+        if (sampleId === 1) {
+          // Mẫu số nguyên
+          document.getElementById("d1_p").value = "3";
+          document.getElementById("d1_q").value = "11";
+          document.getElementById("d1_e").value = "7";
+          document.getElementById("d1_type").value = "number";
+          document.getElementById("d1_input").value = "4";
+          calculateKeyD1();
+        } else if (sampleId === 2) {
+          // Mẫu văn bản XIN
+          document.getElementById("d1_p").value = "61";
+          document.getElementById("d1_q").value = "53";
+          document.getElementById("d1_e").value = "17";
+          document.getElementById("d1_type").value = "text";
+          document.getElementById("d1_input").value = "XIN";
+          calculateKeyD1();
+        } else if (sampleId === 3) {
+          // Mẫu đề thi (p=7, q=17, e=5)
+          document.getElementById("d1_p").value = "7";
+          document.getElementById("d1_q").value = "17";
+          document.getElementById("d1_e").value = "5";
+          document.getElementById("d1_type").value = "number";
+          document.getElementById("d1_input").value = "19";
+          calculateKeyD1();
+        }
+        toggleInputHint();
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        calculateKeyD1();
+      });
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

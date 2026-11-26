@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 6: Mật mã Hill</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-hill">
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Tuần 06</span>
+      <h2>Mật mã Hill (Hill Cipher)</h2>
+      <p class="subtitle">
+        Mã hóa khối đa mẫu tự dựa trên đại số ma trận vuông modulo 26: C = P · K
+        mod 26
+      </p>
+
+      <!-- Khung thông báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Nạp từ tập tin -->
+      <div class="form-group">
+        <label>1. Nạp từ tập tin (.txt):</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="fileInput" accept=".txt" />
+          <div class="file-upload-text">
+            📁 Nhấp để chọn file hoặc kéo thả file .txt vào đây
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Nhập trực tiếp -->
+      <div class="form-group">
+        <label for="inputText">2. Hoặc nhập văn bản trực tiếp:</label>
+        <textarea
+          id="inputText"
+          rows="3"
+          placeholder="Nhập văn bản cần mã hóa hoặc giải mã..."
+        ></textarea>
+      </div>
+
+      <!-- 3. Cấu hình ma trận khóa -->
+      <div class="form-group">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+          "
+        >
+          <label for="matrixSize" style="margin: 0"
+            >Kích thước ma trận khóa (m × m):</label
+          >
+          <select
+            id="matrixSize"
+            onchange="updateMatrixInputs()"
+            style="
+              padding: 6px 10px;
+              border-radius: 6px;
+              border: 1px solid var(--border-color);
+              font-weight: 600;
+            "
+          >
+            <option value="2" selected>Ma trận 2 × 2</option>
+            <option value="3">Ma trận 3 × 3</option>
+          </select>
+        </div>
+
+        <div
+          style="
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+          "
+        >
+          <div
+            style="
+              text-align: center;
+              font-size: 13px;
+              font-weight: 600;
+              color: #475569;
+              margin-bottom: 6px;
+            "
+          >
+            Nhập các phần tử của ma trận khóa K:
+          </div>
+          <div id="matrixInputsContainer" class="matrix-input-grid"></div>
+        </div>
+      </div>
+
+      <!-- Nút bấm chức năng -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processHill(true)">
+          🔒 Mã hóa
+        </button>
+        <button class="btn-decrypt" onclick="processHill(false)">
+          🔓 Giải mã
+        </button>
+        <button class="btn-clear" onclick="resetForm()">↺ Làm mới</button>
+      </div>
+
+      <!-- Khung thông số giải thuật -->
+      <div id="debugBox" class="debug-info"></div>
+
+      <!-- 4. Kết quả -->
+      <div class="form-group" style="margin-top: 15px">
+        <div class="result-header">
+          <label for="outputText" style="margin: 0">Kết quả xử lý:</label>
+          <div class="action-links">
+            <button type="button" class="action-link" onclick="copyResult()">
+              📋 Sao chép
+            </button>
+            <button
+              type="button"
+              class="action-link"
+              onclick="downloadResult()"
+            >
+              💾 Tải file .txt
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="outputText"
+          rows="3"
+          readonly
+          placeholder="Kết quả sẽ hiển thị tại đây..."
+        ></textarea>
+      </div>
+    </div>
+
+    <script src="../js/hill.js"></script>
+    <script>
+      function copyResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để sao chép!");
+          return;
+        }
+        navigator.clipboard
+          .writeText(output)
+          .then(() => {
+            alert("Đã sao chép kết quả vào bộ nhớ tạm!");
+          })
+          .catch(() => {
+            showError("Không thể sao chép kết quả.");
+          });
+      }
+
+      function downloadResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để tải về!");
+          return;
+        }
+        const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ket_qua_hill.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

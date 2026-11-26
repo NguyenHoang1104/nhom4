@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 2: Mật mã Vigenère</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Menu chính</a>
+      <h2>Tuần 2: Mật mã Vigenère (Polyalphabetic Cipher)</h2>
+
+      <!-- Hộp thông báo lỗi/cảnh báo -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Nhập từ File -->
+      <label for="fileInput">1. Chọn file văn bản (.txt):</label>
+      <input type="file" id="fileInput" accept=".txt" />
+
+      <!-- 2. Nhập trực tiếp -->
+      <label for="inputText">2. Hoặc nhập văn bản vào đây:</label>
+      <textarea
+        id="inputText"
+        rows="4"
+        placeholder="Nhập chuỗi cần mã hóa/giải mã..."
+      ></textarea>
+
+      <!-- 3. Nhập từ khóa (Key) -->
+      <label for="keyWord">Từ khóa bí mật (Keyword):</label>
+      <input
+        type="text"
+        id="keyWord"
+        placeholder="Ví dụ: KEY, SECRET, CIPHER (chỉ chữ cái)..."
+        style="text-transform: uppercase"
+      />
+
+      <!-- Nút bấm chức năng -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processVigenere(true)">
+          Mã hóa
+        </button>
+        <button class="btn-decrypt" onclick="processVigenere(false)">
+          Giải mã
+        </button>
+        <button class="btn-clear" onclick="resetForm()">Xóa sạch</button>
+      </div>
+
+      <!-- 4. Kết quả -->
+      <label for="outputText">Kết quả:</label>
+      <textarea
+        id="outputText"
+        rows="4"
+        readonly
+        placeholder="Kết quả sẽ hiển thị ở đây..."
+      ></textarea>
+    </div>
+
+    <!-- Nạp script logic Vigenère -->
+    <script src="../js/vigenere.js"></script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

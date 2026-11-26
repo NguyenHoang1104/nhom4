@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thực hành An Toàn & An Ninh Mạng</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="dashboard">
+    <div class="container">
+      <header class="dashboard-heading">
+        <p class="eyebrow">CRYPTO LAB <span>//</span> SECURITY SYSTEMS</p>
+        <h1>THỰC HÀNH AN TOÀN VÀ AN NINH MẠNG</h1>
+        <p class="subtitle">Bảng điều khiển các công cụ Mã hóa & Giải mã</p>
+      </header>
+
+      <div class="cipher-grid">
+        <!-- Tuần 1: Caesar Cipher -->
+        <a href="ciphers/caesar.html" class="cipher-card">
+          <h3>Tuần 1: Mật mã Caesar</h3>
+          <p>Mật mã dịch chuyển vòng tròn đơn bảng (Shift Cipher).</p>
+        </a>
+
+        <!-- Tuần 2: Vigenère Cipher (ĐÃ KÍCH HOẠT) -->
+        <a href="ciphers/vigenere.html" class="cipher-card">
+          <h3>Tuần 2: Mật mã Vigenère</h3>
+          <p>Mật mã nhiều bảng sử dụng từ khóa lặp đối xứng.</p>
+        </a>
+
+        <!-- Tuần 3: Playfair Cipher (ĐÃ KÍCH HOẠT) -->
+        <a href="ciphers/playfair.html" class="cipher-card">
+          <h3>Tuần 3: Mật mã Playfair</h3>
+          <p>Mật mã khối 2 ký tự (digraph) dựa trên ma trận bảng 5x5.</p>
+        </a>
+
+        <!-- Tuần 4: Affine Cipher (ĐÃ KÍCH HOẠT) -->
+        <a href="ciphers/affine.html" class="cipher-card">
+          <h3>Tuần 4: Mật mã Affine</h3>
+          <p>
+            Hệ mật mã kết hợp phép nhân và phép cộng: E(x) = (a·x + b) mod 26.
+          </p>
+        </a>
+
+        <a href="ciphers/row_transposition.html?name=RSA" class="cipher-card">
+          <h3>Tuần 5: Hệ mã hàng</h3>
+          <p>
+            Xếp văn bản theo hàng vào ma trận m×n và đọc bản mã lần lượt theo
+            thứ tự hoán vị của các cột.
+          </p>
+        </a>
+
+        <!-- Tuần 6: Hill Cipher (ĐÃ KÍCH HOẠT) -->
+        <a href="ciphers/hill.html" class="cipher-card">
+          <h3>Tuần 6: Mật mã Hill</h3>
+          <p>
+            Mã hóa khối tuyến tính sử dụng phép nhân ma trận modulo 26: C = P ·
+            K mod 26.
+          </p>
+        </a>
+
+        <!-- Tuần 7: DES Cipher (ĐÃ KÍCH HOẠT) -->
+        <a href="ciphers/des.html" class="cipher-card">
+          <h3>Tuần 7: Mật mã Khối DES</h3>
+          <p>
+            Mã hóa khối chuẩn NIST (Block 64-bit, Feistel 16 vòng, đệm PKCS#7,
+            xuất Hex/Base64).
+          </p>
+        </a>
+
+        <a href="ciphers/rsa_key_exchange.html" class="cipher-card">
+          <h3>Tuần 8: Mô hình đảm bảo khóa bí mật bằng RSA</h3>
+          <p>
+            Mô hình phân phối/bảo vệ khóa phiên bí mật (Session Key K) qua kênh
+            mạng công cộng bằng cặp khóa RSA.
+          </p>
+        </a>
+
+        <a href="ciphers/diffie-hellman.html" class="cipher-card">
+          <h3>Tuần 9: Thuật Toán Diffie-Hellman</h3>
+          <p>
+            Thiết lập khóa bí mật chung K qua kênh truyền công khai dựa trên bài
+            toán logarit rời rạc.
+          </p>
+        </a>
+      </div>
+    </div>
+    <script src="js/ui_effects.js"></script>
+  </body>
+</html>

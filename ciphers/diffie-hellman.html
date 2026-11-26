@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thuật Toán Trao Đổi Khóa Diffie-Hellman</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-diffie-hellman">
+    <div class="container" style="max-width: 900px">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Giao Thức Trao Đổi Khóa</span>
+      <h2>Thuật Toán Trao Đổi Khóa Diffie-Hellman (DHKE)</h2>
+      <p class="subtitle">
+        Thiết lập khóa bí mật chung K qua kênh truyền công cộng dựa trên bài
+        toán Logarit rời rạc
+      </p>
+
+      <!-- Khung báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- Thanh nạp đề thi mẫu -->
+      <div class="sample-bar">
+        <span style="font-weight: bold; color: #475569"
+          >💡 Nạp đề thi mẫu:</span
+        >
+        <button type="button" class="btn-sample" onclick="loadSample(1)">
+          Mẫu 1: q=353, α=3, XA=97, XB=233
+        </button>
+        <button type="button" class="btn-sample" onclick="loadSample(2)">
+          Mẫu 2: q=11, α=2, XA=8, XB=4
+        </button>
+        <button type="button" class="btn-sample" onclick="loadSample(3)">
+          Mẫu 3: q=23, α=5, XA=6, XB=15
+        </button>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- BƯỚC 1: THAM SỐ TOÀN CỤC CÔNG KHAI (q, α)                                 -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-public">
+        <div class="card-header">
+          <span class="card-title"
+            >🌐 BƯỚC 1: Thiết Lập Tham Số Công Khai Toàn Cục (q, α)</span
+          >
+          <span class="tag-badge tag-blue">Công Khai</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="dh_q">Số nguyên tố công khai q (hoặc p):</label>
+            <input
+              type="number"
+              id="dh_q"
+              value="353"
+              placeholder="Ví dụ: 353, 11, 23..."
+            />
+            <small style="color: #64748b; font-size: 11px"
+              >* q bắt buộc là số nguyên tố.</small
+            >
+          </div>
+          <div>
+            <label for="dh_alpha"
+              >Căn nguyên nguyên thủy α (Primitive root của q):</label
+            >
+            <input
+              type="number"
+              id="dh_alpha"
+              value="3"
+              placeholder="Ví dụ: 3, 2, 5..."
+            />
+            <small style="color: #64748b; font-size: 11px"
+              >* α &lt; q và thỏa mãn sinh ra toàn bộ nhóm Zq*.</small
+            >
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-decrypt"
+          style="margin-top: 14px; width: 100%"
+          onclick="verifyPublicParams()"
+        >
+          🔍 Kiểm Tra Tham Số Công Khai (q nguyên tố, α là căn nguyên thủy)
+        </button>
+
+        <div id="publicStatusBox" class="step-box"></div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- BƯỚC 2: TẠO KHÓA CÔNG KHAI CỦA ALICE VÀ BOB                               -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-exchange">
+        <div class="card-header">
+          <span class="card-title"
+            >👥 BƯỚC 2: Chọn Khóa Bí Mật Riêng & Tính Khóa Công Khai (YA,
+            YB)</span
+          >
+          <span class="tag-badge tag-purple">Trao Đổi Khóa</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Phía Alice -->
+          <div
+            style="
+              background: #fdf2f8;
+              border: 1px solid #fbcfe8;
+              border-radius: 10px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #9d174d; margin-bottom: 8px">
+              👩 PHÍA ALICE
+            </div>
+            <label for="dh_XA">Khóa bí mật của Alice (XA &lt; q):</label>
+            <input
+              type="number"
+              id="dh_XA"
+              value="97"
+              placeholder="Ví dụ: 97, 8, 6..."
+            />
+
+            <button
+              type="button"
+              class="btn-encrypt"
+              style="
+                margin-top: 10px;
+                padding: 8px;
+                width: 100%;
+                background-color: #8b5cf6;
+              "
+              onclick="calcAlicePublic()"
+            >
+              ⚡ Tính Khóa Công Khai YA = α^(XA) mod q
+            </button>
+
+            <div style="margin-top: 10px">
+              <label>Khóa công khai của Alice (YA):</label>
+              <input
+                type="number"
+                id="dh_YA"
+                readonly
+                style="background: #ffffff; color: #be185d; font-weight: bold"
+              />
+            </div>
+          </div>
+
+          <!-- Phía Bob -->
+          <div
+            style="
+              background: #eff6ff;
+              border: 1px solid #bfdbfe;
+              border-radius: 10px;
+              padding: 14px;
+            "
+          >
+            <div style="font-weight: 700; color: #1e40af; margin-bottom: 8px">
+              👤 PHÍA BOB
+            </div>
+            <label for="dh_XB">Khóa bí mật của Bob (XB &lt; q):</label>
+            <input
+              type="number"
+              id="dh_XB"
+              value="233"
+              placeholder="Ví dụ: 233, 4, 15..."
+            />
+
+            <button
+              type="button"
+              class="btn-decrypt"
+              style="margin-top: 10px; padding: 8px; width: 100%"
+              onclick="calcBobPublic()"
+            >
+              ⚡ Tính Khóa Công Khai YB = α^(XB) mod q
+            </button>
+
+            <div style="margin-top: 10px">
+              <label>Khóa công khai của Bob (YB):</label>
+              <input
+                type="number"
+                id="dh_YB"
+                readonly
+                style="background: #ffffff; color: #1d4ed8; font-weight: bold"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Trực quan hóa trao đổi qua mạng -->
+        <div class="network-spine">
+          <b style="color: #475569">🌐 TRAO ĐỔI QUA KÊNH MẠNG CÔNG CỘNG:</b
+          ><br />
+          • Alice gửi sang Bob: <code id="net_YA">YA = ?</code><br />
+          • Bob gửi sang Alice: <code id="net_YB">YB = ?</code><br />
+          <span style="font-size: 11px; color: #64748b"
+            >(Kẻ nghe lén trên đường truyền chỉ thấy q, α, YA, YB nhưng không
+            thể tính được XA, XB do độ khó của bài toán logarit rời rạc)</span
+          >
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- BƯỚC 3: TÍNH KHÓA CHUNG BÍ MẬT K (SHARED SECRET KEY)                       -->
+      <!-- ========================================================================= -->
+      <div class="role-card card-secret">
+        <div class="card-header">
+          <span class="card-title"
+            >🔑 BƯỚC 3: Tính Khóa Bí Mật Chung (Shared Secret Key K)</span
+          >
+          <span class="tag-badge tag-green">Khóa Phiên Chung</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-encrypt"
+          style="width: 100%"
+          onclick="computeSharedSecret()"
+        >
+          🤝 Cả Hai Bên Tính Khóa Chung K
+        </button>
+
+        <div id="sharedKeyStatusBox" class="step-box"></div>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <div>
+            <label>Khóa bí mật do Alice tính: KA = (YB)^(XA) mod q</label>
+            <input
+              type="text"
+              id="dh_KA"
+              readonly
+              style="
+                background: #f0fdf4;
+                color: #15803d;
+                font-weight: bold;
+                font-size: 16px;
+              "
+            />
+          </div>
+          <div>
+            <label>Khóa bí mật do Bob tính: KB = (YA)^(XB) mod q</label>
+            <input
+              type="text"
+              id="dh_KB"
+              readonly
+              style="
+                background: #f0fdf4;
+                color: #15803d;
+                font-weight: bold;
+                font-size: 16px;
+              "
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- BƯỚC 4: MỞ RỘNG - ỨNG DỤNG KHÓA K ĐỂ TRUYỀN THÔNG TIN BẢO MẬT             -->
+      <!-- ========================================================================= -->
+      <div class="role-card" style="border-top: 4px solid #f59e0b">
+        <div class="card-header">
+          <span class="card-title"
+            >💬 BƯỚC 4 (Mở rộng): Dùng Khóa K Làm Khóa Phiên Truyền Tin</span
+          >
+          <span class="tag-badge" style="background: #fef3c7; color: #b45309"
+            >Ứng Dụng</span
+          >
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="app_msg">Alice nhập thông điệp gửi Bob:</label>
+            <input
+              type="text"
+              id="app_msg"
+              value="SECRET MESSAGE"
+              placeholder="Nhập thông điệp..."
+            />
+            <button
+              type="button"
+              class="btn-encrypt"
+              style="margin-top: 8px; width: 100%; background: #f59e0b"
+              onclick="encryptWithSharedKey()"
+            >
+              🔒 Alice Mã Hóa Tin Nhắn Bằng Khóa K
+            </button>
+            <div style="margin-top: 8px">
+              <label>Bản mã gửi qua mạng:</label>
+              <input
+                type="text"
+                id="app_cipher"
+                readonly
+                style="background: #fffbeb; color: #b45309; font-weight: bold"
+              />
+            </div>
+          </div>
+          <div>
+            <label>Bob giải mã bằng khóa K nhận được:</label>
+            <button
+              type="button"
+              class="btn-encrypt"
+              style="margin-top: 28px; width: 100%; background: #10b981"
+              onclick="decryptWithSharedKey()"
+            >
+              🔓 Bob Giải Mã Tin Nhắn Bằng Khóa K
+            </button>
+            <div style="margin-top: 8px">
+              <label>Thông điệp Bob khôi phục:</label>
+              <input
+                type="text"
+                id="app_recovered"
+                readonly
+                style="background: #f0fdf4; color: #15803d; font-weight: bold"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nạp script logic bên ngoài -->
+    <script src="../js/diffie_hellman.js"></script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

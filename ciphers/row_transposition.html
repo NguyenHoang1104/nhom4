@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 5: Mật mã Hoán vị hàng</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-row-transposition">
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Tuần 05</span>
+      <h2>Mật mã Hoán vị Hàng (Row Transposition)</h2>
+      <p class="subtitle">
+        Ghi theo hàng và đọc theo thứ tự cột của khóa (Không sử dụng ký tự đệm)
+      </p>
+
+      <!-- Khung thông báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Nạp từ tập tin -->
+      <div class="form-group">
+        <label>1. Nạp từ tập tin (.txt):</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="fileInput" accept=".txt" />
+          <div class="file-upload-text">
+            Nhấp để chọn file hoặc kéo thả file .txt vào đây
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Nhập trực tiếp -->
+      <div class="form-group">
+        <label for="inputText">2. Hoặc nhập văn bản trực tiếp:</label>
+        <textarea
+          id="inputText"
+          rows="3"
+          placeholder="Nhập văn bản cần mã hóa hoặc giải mã..."
+        ></textarea>
+      </div>
+
+      <!-- 3. Khóa hoán vị -->
+      <div class="form-group">
+        <label for="keyInput"
+          >Khóa hoán vị (Từ khóa chữ hoặc Dãy số hoán vị):</label
+        >
+        <input
+          type="text"
+          id="keyInput"
+          placeholder="Ví dụ: UNETI hoặc 3 1 4 2 5..."
+        />
+      </div>
+
+      <!-- Nút bấm chức năng -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processRowTransposition(true)">
+          Mã hóa
+        </button>
+        <button class="btn-decrypt" onclick="processRowTransposition(false)">
+          Giải mã
+        </button>
+        <button class="btn-clear" onclick="resetForm()">Làm mới</button>
+      </div>
+
+      <!-- Trực quan hóa Bảng Ma trận Hàng/Cột -->
+      <div
+        id="gridContainer"
+        style="
+          display: none;
+          margin: 15px 0;
+          background: #f8fafc;
+          border: 1px solid var(--border-color);
+          border-radius: 8px;
+          padding: 15px;
+        "
+      >
+        <label
+          style="
+            text-align: center;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 8px;
+          "
+          >TRỰC QUAN HÓA MA TRẬN BẢNG HOÁN VỊ</label
+        >
+        <div class="table-wrapper">
+          <table id="gridTable" class="matrix-grid-table"></table>
+        </div>
+      </div>
+
+      <!-- Khung thông số giải thuật -->
+      <div id="debugBox" class="debug-info"></div>
+
+      <!-- 4. Kết quả -->
+      <div class="form-group" style="margin-top: 15px">
+        <div class="result-header">
+          <label for="outputText" style="margin: 0">Kết quả xử lý:</label>
+          <div class="action-links">
+            <button type="button" class="action-link" onclick="copyResult()">
+              Sao chép
+            </button>
+            <button
+              type="button"
+              class="action-link"
+              onclick="downloadResult()"
+            >
+              Tải file .txt
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="outputText"
+          rows="3"
+          readonly
+          placeholder="Kết quả sẽ hiển thị tại đây..."
+        ></textarea>
+      </div>
+    </div>
+
+    <script src="../js/row_transposition.js"></script>
+    <script>
+      function copyResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để sao chép!");
+          return;
+        }
+        navigator.clipboard
+          .writeText(output)
+          .then(() => {
+            alert("Đã sao chép kết quả vào bộ nhớ tạm!");
+          })
+          .catch(() => {
+            showError("Không thể sao chép kết quả.");
+          });
+      }
+
+      function downloadResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để tải về!");
+          return;
+        }
+        const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ket_qua_hoan_vi_hang.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 1: Mật mã Caesar</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Menu chính</a>
+      <h2>Tuần 1: Mật mã Caesar (Shift Cipher)</h2>
+
+      <!-- Hộp thông báo lỗi/cảnh báo -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Nhập từ File -->
+      <label for="fileInput">1. Chọn file văn bản (.txt):</label>
+      <input type="file" id="fileInput" accept=".txt" />
+
+      <!-- 2. Nhập trực tiếp -->
+      <label for="inputText">2. Hoặc nhập văn bản vào đây:</label>
+      <textarea
+        id="inputText"
+        rows="4"
+        placeholder="Nhập chuỗi cần mã hóa/giải mã..."
+      ></textarea>
+
+      <!-- 3. Nhập khóa k -->
+      <label for="shiftKey">Khóa dịch chuyển (k):</label>
+      <input type="number" id="shiftKey" placeholder="Ví dụ: 3, -5, 29..." />
+
+      <!-- Nút bấm -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processCaesar(true)">
+          Mã hóa
+        </button>
+        <button class="btn-decrypt" onclick="processCaesar(false)">
+          Giải mã
+        </button>
+        <button class="btn-clear" onclick="resetForm()">Xóa sạch</button>
+      </div>
+
+      <!-- 4. Kết quả -->
+      <label for="outputText">Kết quả:</label>
+      <textarea
+        id="outputText"
+        rows="4"
+        readonly
+        placeholder="Kết quả sẽ hiển thị ở đây..."
+      ></textarea>
+    </div>
+
+    <!-- Nạp script logic -->
+    <script src="../js/caesar.js"></script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

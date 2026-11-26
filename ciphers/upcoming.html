@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tính năng sắp ra mắt</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body>
+    <div class="container" style="text-align: center">
+      <a href="../index.html" class="btn-back" style="float: left"
+        >← Quay lại Menu chính</a
+      >
+      <div style="clear: both"></div>
+
+      <h2 id="cipherTitle">Thuật toán</h2>
+      <p style="font-size: 48px; margin: 20px 0">🚧</p>
+      <p>
+        Chức năng này đang được phát triển theo lộ trình các tuần tiếp theo của
+        môn học.
+      </p>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get("name");
+      if (name) {
+        document.getElementById("cipherTitle").innerText = "Mật mã " + name;
+      }
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>

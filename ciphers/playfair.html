@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tuần 3: Mật mã Playfair</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-playfair">
+    <div class="container">
+      <a href="../index.html" class="btn-back">← Quay lại Bảng điều khiển</a>
+      <span class="header-badge">Tuần 03</span>
+      <h2>Mật mã Playfair (Ma trận 5×5)</h2>
+      <p class="subtitle">
+        Tự động chèn ký tự đệm tùy chỉnh và tự động khử đệm khi giải mã
+      </p>
+
+      <!-- Khung thông báo lỗi -->
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- 1. Nạp từ file -->
+      <div class="form-group">
+        <label>1. Nạp từ tập tin (.txt):</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="fileInput" accept=".txt" />
+          <div class="file-upload-text">
+            📁 Nhấp để chọn file hoặc kéo thả file .txt vào đây
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Nhập trực tiếp -->
+      <div class="form-group">
+        <label for="inputText">2. Hoặc nhập văn bản trực tiếp:</label>
+        <textarea
+          id="inputText"
+          rows="3"
+          placeholder="Nhập văn bản cần xử lý (ví dụ: CNTT hoặc CNTTX)..."
+        ></textarea>
+      </div>
+
+      <!-- 3. Từ khóa và Ký tự đệm tùy chỉnh -->
+      <div class="form-group">
+        <div class="grid-inputs">
+          <div>
+            <label for="keyWord">Từ khóa bí mật (Keyword):</label>
+            <input
+              type="text"
+              id="keyWord"
+              placeholder="Ví dụ: UNETI, MONARCHY..."
+              style="text-transform: uppercase"
+            />
+          </div>
+          <div>
+            <label for="padChar">Ký tự đệm chèn:</label>
+            <input
+              type="text"
+              id="padChar"
+              value="X"
+              maxlength="1"
+              placeholder="Mặc định: X"
+              style="
+                text-transform: uppercase;
+                text-align: center;
+                font-weight: bold;
+              "
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ma trận hiển thị -->
+      <div id="matrixContainer" class="matrix-container">
+        <label
+          style="text-align: center; color: var(--primary); font-weight: bold"
+          >MA TRẬN KHÓA 5×5 (GỘP I/J)</label
+        >
+        <table id="matrixTable" class="matrix-table"></table>
+      </div>
+
+      <!-- Nút bấm chức năng -->
+      <div class="btn-group">
+        <button class="btn-encrypt" onclick="processPlayfair(true)">
+          🔒 Mã hóa
+        </button>
+        <button class="btn-decrypt" onclick="processPlayfair(false)">
+          🔓 Giải mã
+        </button>
+        <button class="btn-clear" onclick="resetForm()">↺ Làm mới</button>
+      </div>
+
+      <!-- Khung thông tin tiền xử lý & giải mã tự động -->
+      <div id="debugBox" class="debug-info"></div>
+
+      <!-- 4. Kết quả -->
+      <div class="form-group" style="margin-top: 15px">
+        <div class="result-header">
+          <label for="outputText" style="margin: 0">Kết quả xử lý:</label>
+          <div class="action-links">
+            <button type="button" class="action-link" onclick="copyResult()">
+              📋 Sao chép
+            </button>
+            <button
+              type="button"
+              class="action-link"
+              onclick="downloadResult()"
+            >
+              💾 Tải file .txt
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="outputText"
+          rows="3"
+          readonly
+          placeholder="Kết quả sẽ hiển thị tại đây..."
+        ></textarea>
+      </div>
+    </div>
+
+    <script src="../js/playfair.js"></script>
+    <script>
+      function copyResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để sao chép!");
+          return;
+        }
+        navigator.clipboard
+          .writeText(output)
+          .then(() => {
+            alert("Đã sao chép kết quả vào bộ nhớ tạm!");
+          })
+          .catch(() => {
+            showError("Không thể sao chép kết quả.");
+          });
+      }
+
+      function downloadResult() {
+        const output = document.getElementById("outputText").value;
+        if (!output) {
+          showError("Chưa có kết quả để tải về!");
+          return;
+        }
+        const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ket_qua_playfair.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    </script>
+    <script src="../js/ui_effects.js"></script>
+  </body>
+</html>
